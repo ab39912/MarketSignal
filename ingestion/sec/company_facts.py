@@ -10,6 +10,7 @@ import requests
 from dotenv import load_dotenv
 
 from ingestion.sec.company_tickers import get_company_by_ticker
+from storage.s3 import upload_json
 
 
 load_dotenv()
@@ -84,19 +85,36 @@ def save_company_facts(ticker: str, data: dict):
     print(f"Saved to: {output_file}")
 
 
+
 def run(ticker: str):
     """
-    Run Company Facts ingestion for one ticker.
+    Download SEC Company Facts and upload to AWS S3.
     """
 
+    ticker = ticker.upper()
+
+    # Step 1: Download data from SEC
     data = fetch_company_facts(ticker)
 
+    # Step 2: Save locally
     save_company_facts(ticker, data)
+
+    # Step 3: Upload to AWS S3
+    s3_key = (
+        f"raw/sec/company_facts/"
+        f"{ticker}/company_facts.json"
+    )
+
+    upload_json(
+        data=data,
+        s3_key=s3_key
+    )
 
     print()
     print("Company:", data.get("entityName"))
     print("CIK:", data.get("cik"))
-    print("Success.")
+    print("AWS S3 upload completed!")
+
 
 
 if __name__ == "__main__":
