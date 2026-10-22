@@ -1,19 +1,22 @@
 
--- MarketSignal dbt access setup
+-- ============================================================
+-- MarketSignal: dbt Role and Access Configuration
+-- ============================================================
 
 USE ROLE ACCOUNTADMIN;
 
+-- Create dedicated dbt role
 CREATE ROLE IF NOT EXISTS MARKETSIGNAL_DBT_ROLE;
 
--- Warehouse access
+-- Grant warehouse access
 GRANT USAGE ON WAREHOUSE MARKETSIGNAL_WH
 TO ROLE MARKETSIGNAL_DBT_ROLE;
 
--- Database access
+-- Grant database access
 GRANT USAGE ON DATABASE MARKETSIGNAL
 TO ROLE MARKETSIGNAL_DBT_ROLE;
 
--- RAW read access
+-- RAW schema: Read-only access
 GRANT USAGE ON SCHEMA MARKETSIGNAL.RAW
 TO ROLE MARKETSIGNAL_DBT_ROLE;
 
@@ -23,7 +26,7 @@ TO ROLE MARKETSIGNAL_DBT_ROLE;
 GRANT SELECT ON FUTURE TABLES IN SCHEMA MARKETSIGNAL.RAW
 TO ROLE MARKETSIGNAL_DBT_ROLE;
 
--- SILVER model creation
+-- SILVER schema: Transformation permissions
 GRANT USAGE ON SCHEMA MARKETSIGNAL.SILVER
 TO ROLE MARKETSIGNAL_DBT_ROLE;
 
@@ -31,10 +34,13 @@ GRANT CREATE TABLE, CREATE VIEW
 ON SCHEMA MARKETSIGNAL.SILVER
 TO ROLE MARKETSIGNAL_DBT_ROLE;
 
--- GOLD model creation
+-- GOLD schema: Analytics permissions
 GRANT USAGE ON SCHEMA MARKETSIGNAL.GOLD
 TO ROLE MARKETSIGNAL_DBT_ROLE;
 
 GRANT CREATE TABLE, CREATE VIEW
 ON SCHEMA MARKETSIGNAL.GOLD
 TO ROLE MARKETSIGNAL_DBT_ROLE;
+
+-- Allow dbt to read its own created models via role ownership.
+-- dbt models themselves are defined in dbt/marketsignal/models/.
