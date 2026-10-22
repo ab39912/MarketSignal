@@ -1,0 +1,41 @@
+
+version: 2
+
+models:
+  - name: fact_company_fundamentals
+
+    description: >
+      Latest-filed SEC financial observations,
+      deduplicated by company, metric, unit, and
+      reporting period.
+
+    columns:
+      - name: observation_id
+        description: "Unique identifier for each observation."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: company_cik
+        description: "SEC company identifier."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: company_cik
+
+      - name: metric
+        description: "US-GAAP financial metric."
+        data_tests:
+          - not_null
+
+      - name: reported_value
+        description: "Reported financial value."
+        data_tests:
+          - not_null
+
+      - name: period_end
+        description: "Reporting period end date."
+        data_tests:
+          - not_null

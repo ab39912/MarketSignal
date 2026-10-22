@@ -1,0 +1,20 @@
+
+version: 2
+
+models:
+  - name: dim_company
+    description: >
+      Gold-layer company dimension containing SEC company
+      identifiers and financial reporting statistics.
+
+    columns:
+      - name: company_cik
+        description: "Unique SEC Central Index Key."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: company_name
+        description: "Official company name from SEC data."
+        data_tests:
+          - not_null
