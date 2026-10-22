@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw_sec
+    description: "Raw SEC EDGAR data ingested from AWS S3."
+
+    database: MARKETSIGNAL
+    schema: RAW
+
+    tables:
+      - name: edgar_company_facts
+        identifier: EDGAR_COMPANY_FACTS
+        description: >
+          Original SEC Company Facts JSON documents.
+          Each document contains nested financial metrics
+          stored in a Snowflake VARIANT column.

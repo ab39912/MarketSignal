@@ -1,0 +1,59 @@
+
+version: 2
+
+models:
+  - name: stg_company_facts
+
+    description: >
+      Flattened SEC Company Facts observations from raw
+      JSON, including financial metrics, reporting periods,
+      filing identifiers, and source metadata.
+
+    columns:
+      - name: company_cik
+        description: "10-digit SEC company identifier."
+        data_tests:
+          - not_null
+
+      - name: company_name
+        description: "Company name from SEC EDGAR."
+        data_tests:
+          - not_null
+
+      - name: metric
+        description: "US-GAAP financial concept."
+        data_tests:
+          - not_null
+
+      - name: unit
+        description: "Measurement unit, such as USD or shares."
+        data_tests:
+          - not_null
+
+      - name: reported_value
+        description: "Financial value reported in the filing."
+
+      - name: period_start
+        description: "Start date for duration-based observations."
+
+      - name: period_end
+        description: "Financial reporting period end date."
+        data_tests:
+          - not_null
+
+      - name: accession_number
+        description: "SEC filing accession identifier."
+        data_tests:
+          - not_null
+
+      - name: filing_type
+        description: "SEC filing type."
+
+      - name: filed_date
+        description: "Date the observation was filed with the SEC."
+
+      - name: source_file
+        description: "Original source file in AWS S3."
+
+      - name: ingested_at
+        description: "Timestamp when Snowflake ingested the JSON."
