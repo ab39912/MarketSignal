@@ -1,23 +1,40 @@
 
+# ============================================================
+# MarketSignal: Gold Layer Fact Models
+# File: dbt/marketsignal/models/facts/schema.yml
+#
+# Models:
+#   1. fact_company_fundamentals
+#   2. fact_filing_sections
+#
+# Purpose:
+#   Validate financial observations and SEC filing sections.
+# ============================================================
+
 version: 2
 
 models:
-  - name: fact_company_fundamentals
 
+  # ==========================================================
+  # MODEL 1: Financial Fundamentals
+  # ==========================================================
+
+  - name: fact_company_fundamentals
     description: >
-      Latest-filed SEC financial observations,
-      deduplicated by company, metric, unit, and
-      reporting period.
+      Gold-layer financial fundamentals from SEC EDGAR.
+      Stores the latest-filed observation for each company,
+      financial metric, unit, and reporting period.
 
     columns:
+
       - name: observation_id
-        description: "Unique identifier for each observation."
+        description: "Unique financial observation identifier."
         data_tests:
           - unique
           - not_null
 
       - name: company_cik
-        description: "SEC company identifier."
+        description: "SEC Central Index Key identifying the company."
         data_tests:
           - not_null
           - relationships:
@@ -26,7 +43,7 @@ models:
                 field: company_cik
 
       - name: metric
-        description: "US-GAAP financial metric."
+        description: "Financial reporting metric or US-GAAP concept."
         data_tests:
           - not_null
 
@@ -36,6 +53,81 @@ models:
           - not_null
 
       - name: period_end
-        description: "Reporting period end date."
+        description: "Financial reporting period end date."
         data_tests:
           - not_null
+
+
+  # ==========================================================
+  # MODEL 2: SEC Filing Sections
+  # ==========================================================
+
+  - name: fact_filing_sections
+    description: >
+      Gold-layer SEC filing sections extracted from
+      company 10-K reports. Contains structured text
+      for Risk Factors (Item 1A) and Management's
+      Discussion and Analysis (Item 7).
+      Intended for financial analytics and future
+      AI/RAG applications.
+
+    columns:
+
+      - name: filing_section_id
+        description: >
+          Unique identifier for a filing section,
+          generated using company ticker,
+          filing accession number, and section ID.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: ticker
+        description: "Company stock ticker symbol."
+        data_tests:
+          - not_null
+
+      - name: accession_number
+        description: "Unique SEC filing accession number."
+        data_tests:
+          - not_null
+
+      - name: section_id
+        description: >
+          SEC filing section identifier,
+          such as item_1a or item_7.
+        data_tests:
+          - not_null
+
+      - name: section_title
+        description: >
+          Human-readable filing section title.
+
+      - name: section_text
+        description: >
+          Full extracted text of the SEC filing section.
+        data_tests:
+          - not_null
+
+      - name: word_count
+        description: >
+          Number of words extracted from the section.
+
+      - name: character_count
+        description: >
+          Number of characters in the extracted section.
+
+      - name: validation_status
+        description: >
+          Indicates whether extracted section content
+          has been reviewed and validated.
+        data_tests:
+          - not_null
+
+      - name: source_file
+        description: >
+          Original AWS S3 source file path.
+
+      - name: ingested_at
+        description: >
+          Timestamp when the source record was loaded.

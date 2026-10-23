@@ -14,3 +14,5 @@ sources:
           Original SEC Company Facts JSON documents.
           Each document contains nested financial metrics
           stored in a Snowflake VARIANT column.
+      - name: sec_filing_sections
+        identifier: SEC_FILING_SECTIONS

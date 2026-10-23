@@ -57,3 +57,28 @@ models:
 
       - name: ingested_at
         description: "Timestamp when Snowflake ingested the JSON."
+  
+  - name: stg_filing_sections
+    description: "Structured SEC filing sections."
+
+    columns:
+      - name: filing_section_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: ticker
+        data_tests:
+          - not_null
+
+      - name: accession_number
+        data_tests:
+          - not_null
+
+      - name: section_id
+        data_tests:
+          - not_null
+
+      - name: section_text
+        data_tests:
+          - not_null
