@@ -1,0 +1,17 @@
+
+.git
+.venv
+.env
+.env.*
+!.env.example
+.aws
+.dbt
+*.pem
+*.p8
+*.key
+__pycache__/
+logs/
+data/
+dbt/**/target/
+dbt/**/logs/
+dbt/**/dbt_packages/

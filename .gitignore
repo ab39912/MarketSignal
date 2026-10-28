@@ -1,15 +1,25 @@
-# Python cache
-__pycache__/
-*.pyc
 
-# Virtual environment
-.venv/
+# Apache Airflow
+logs/
+config/airflow.cfg
 
-# Secrets
+# Local editor settings
+.vscode/
+
+# Local credentials
 .env
 .env.*
 !.env.example
+.dbt/
+*.pem
+*.p8
+*.key
 
-# Downloaded datasets
-data/raw/
-data/processed/
+# dbt generated files
+dbt/**/target/
+dbt/**/logs/
+dbt/**/dbt_packages/
+
+# Python generated files
+__pycache__/
+*.pyc

@@ -1,0 +1,30 @@
+
+# MarketSignal Airflow Docker configuration
+
+services:
+  airflow-worker:
+    image: marketsignal-airflow:3.1.7
+
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+
+    env_file:
+      - path: "${USERPROFILE}/.marketsignal/airflow.env"
+        format: raw
+
+    volumes:
+      # MarketSignal project folders
+      - ./ingestion:/opt/airflow/marketsignal/ingestion:ro
+      - ./storage:/opt/airflow/marketsignal/storage:ro
+      - ./config:/opt/airflow/marketsignal/config:ro
+      - ./snowflake:/opt/airflow/marketsignal/snowflake:ro
+
+      # dbt project (writable for generated artifacts)
+      - ./dbt:/opt/airflow/marketsignal/dbt
+
+      # SEC JSON files (writable for ingestion)
+      - ./data:/opt/airflow/marketsignal/data
+
+      # Private Snowflake authentication files (read-only)
+      - ${USERPROFILE}/.dbt:/home/airflow/.dbt:ro
