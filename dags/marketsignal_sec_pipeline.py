@@ -73,11 +73,20 @@ def marketsignal_sec_pipeline():
             working_directory=DBT_DIR,
         )
 
+    @task(retries=1)
+    def verify_pipeline():
+        execute_command(
+            ["dbt", "run-operation", "verify_marketsignal_pipeline"],
+            working_directory=DBT_DIR,
+        )
+
+
     ingestion = ingest_sec_company_facts()
     raw_refresh = refresh_snowflake_raw()
     dbt_build = run_dbt_build()
+    validation = verify_pipeline()
 
-    ingestion >> raw_refresh >> dbt_build
+    ingestion >> raw_refresh >> dbt_build >> validation
 
 
 marketsignal_sec_pipeline()
