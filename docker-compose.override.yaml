@@ -19,6 +19,8 @@ services:
       - ./storage:/opt/airflow/marketsignal/storage:ro
       - ./config:/opt/airflow/marketsignal/config:ro
       - ./snowflake:/opt/airflow/marketsignal/snowflake:ro
+      # MarketSignal AI modules
+      - ./ai:/opt/airflow/marketsignal/ai:ro
 
       # dbt project (writable for generated artifacts)
       - ./dbt:/opt/airflow/marketsignal/dbt
