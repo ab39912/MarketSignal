@@ -10,7 +10,7 @@ import argparse
 import os
 import sys
 from pathlib import Path
-
+from dotenv import dotenv_values
 import snowflake.connector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -23,22 +23,60 @@ TARGET = "MARKETSIGNAL.GOLD.SEC_FILING_CHUNKS"
 STAGING = "SEC_FILING_CHUNKS_LOAD_TMP"
 
 
+
 def connect():
+    """
+    Snowflake connection for both local Windows
+    development and Airflow Docker.
+    """
+
+    home = Path.home()
+
+    env_file = home / ".marketsignal" / "airflow.env"
+
+    config = (
+        dotenv_values(env_file, interpolate=False)
+        if env_file.is_file()
+        else {}
+    )
+
+    account = (
+        os.environ.get("SNOWFLAKE_ACCOUNT")
+        or config.get("SNOWFLAKE_ACCOUNT")
+    )
+
+    passphrase = (
+        os.environ.get("DBT_PRIVATE_KEY_PASSPHRASE")
+        or config.get("DBT_PRIVATE_KEY_PASSPHRASE")
+    )
+
+    key_file = (
+        home / ".dbt" / "keys" / "marketsignal_dbt.p8"
+    )
+
+    if not account or not passphrase:
+        raise RuntimeError(
+            "Missing Snowflake connection credentials."
+        )
+
+    if not key_file.is_file():
+        raise FileNotFoundError(
+            "Snowflake private key was not found."
+        )
+
     return snowflake.connector.connect(
-        account=os.environ["SNOWFLAKE_ACCOUNT"],
+        account=account,
         user="MARKETSIGNAL_DBT_SVC",
         role="MARKETSIGNAL_DBT_ROLE",
         warehouse="MARKETSIGNAL_WH",
         database="MARKETSIGNAL",
         schema="GOLD",
         authenticator="SNOWFLAKE_JWT",
-        private_key_file=(
-            "/home/airflow/.dbt/keys/marketsignal_dbt.p8"
-        ),
-        private_key_file_pwd=os.environ[
-            "DBT_PRIVATE_KEY_PASSPHRASE"
-        ],
+        private_key_file=str(key_file),
+        private_key_file_pwd=passphrase,
+        login_timeout=30,
     )
+
 
 
 def generate_chunks(cursor):
